@@ -1,0 +1,158 @@
+package com.adhmnabil;
+
+import com.adhmnabil.booking.CarBooking;
+import com.adhmnabil.booking.CarBookingService;
+import com.adhmnabil.car.Car;
+import com.adhmnabil.user.User;
+import com.adhmnabil.user.UserService;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.Scanner;
+import java.util.UUID;
+
+public class Main {
+    private static final UserService userService = new UserService();
+    private static final CarBookingService carBookingService = new CarBookingService();
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        boolean running = true;
+
+        while (running) {
+            displayMenu();
+            String choice = scanner.nextLine().trim();
+
+            try {
+                switch (choice) {
+                    case "1" -> bookCar(scanner);
+                    case "2" -> deleteBooking(scanner);
+                    case "3" -> displayUserBookings(scanner);
+                    case "4" -> displayAllBookings();
+                    case "5" -> displayCars(carBookingService.getAvailableCars(), "available cars");
+                    case "6" -> displayCars(carBookingService.getAvailableElectricCars(), "available electric cars");
+                    case "7" -> displayAllUsers();
+                    case "8" -> {
+                        running = false;
+                        System.out.println("Goodbye 👋");
+                    }
+                    default -> System.out.println("❌ " + choice + " is not a valid option");
+                }
+            } catch (IllegalStateException | IllegalArgumentException | DateTimeParseException e) {
+                System.out.println("❌ " + e.getMessage());
+            }
+        }
+    }
+
+    private static void displayMenu() {
+        System.out.println("""
+                  1 - Book Car
+                  2 - Delete Booking
+                  3 - View All User Booked Cars
+                  4 - View All Bookings
+                  5 - View Available Cars
+                  6 - View Available Electric Cars
+                  7 - View All Users
+                  8 - Exit
+                """);
+    }
+
+    private static void bookCar(Scanner scanner) {
+        Car[] availableCars = carBookingService.getAvailableCars();
+        if (availableCars.length == 0) {
+            System.out.println("No cars available for booking");
+            return;
+        }
+
+        displayCars(availableCars, "available cars");
+        System.out.print("select car reg number: ");
+        String regNumber = scanner.nextLine().trim();
+
+        displayAllUsers();
+        System.out.print("select user id: ");
+        User user = findUser(scanner.nextLine().trim());
+
+        System.out.print("start date (yyyy-mm-dd): ");
+        LocalDate startDate = LocalDate.parse(scanner.nextLine().trim());
+        System.out.print("end date (yyyy-mm-dd): ");
+        LocalDate endDate = LocalDate.parse(scanner.nextLine().trim());
+
+        UUID bookingId = carBookingService.bookCar(user.getId(), regNumber, startDate, endDate);
+        System.out.println(" car booked for " + user.getName() + " booking id " + bookingId);
+    }
+
+    private static void deleteBooking(Scanner scanner) {
+        displayAllBookings();
+        if (carBookingService.getBookings().length == 0) {
+            return;
+        }
+        System.out.print("enter booking id to cancel: ");
+        UUID bookingId = UUID.fromString(scanner.nextLine().trim());
+        carBookingService.cancelBooking(bookingId);
+        System.out.println("✅ Booking " + bookingId + " cancelled. The car is available again.");
+    }
+
+    private static void displayUserBookings(Scanner scanner) {
+        displayAllUsers();
+        System.out.print("➡️ select user id: ");
+        User user = findUser(scanner.nextLine().trim());
+
+        CarBooking[] bookings = carBookingService.getUserBookings(user.getId());
+        if (bookings.length == 0) {
+            System.out.println(" User " + user.getName() + " has no bookings");
+            return;
+        }
+        for (CarBooking booking : bookings) {
+            Car car = booking.getCar();
+            System.out.printf("Booking %s | %s %s | %s to %s | total %s | %s | booked at %s%n",
+                    booking.getBookingId(),
+                    car.getBrand(),
+                    car.getRegNumber(),
+                    booking.getStartDate(),
+                    booking.getEndDate(),
+                    booking.getTotalPrice(),
+                    booking.getStatus(),
+                    booking.getBookedAt());
+        }
+    }
+
+    private static void displayAllBookings() {
+        CarBooking[] bookings = carBookingService.getBookings();
+        if (bookings.length == 0) {
+            System.out.println("No bookings available");
+            return;
+        }
+        for (CarBooking booking : bookings) {
+            System.out.println(booking);
+        }
+    }
+
+    private static void displayCars(Car[] cars, String label) {
+        if (cars.length == 0) {
+            System.out.println("No " + label);
+            return;
+        }
+        for (Car car : cars) {
+            System.out.println(car);
+        }
+    }
+
+    private static void displayAllUsers() {
+        User[] users = userService.getUsers();
+        if (users.length == 0) {
+            System.out.println("❌ No users in the system");
+            return;
+        }
+        for (User user : users) {
+            System.out.println(user);
+        }
+    }
+
+    private static User findUser(String input) {
+        User user = userService.getUserById(UUID.fromString(input));
+        if (user == null) {
+            throw new IllegalStateException("No user found with id " + input);
+        }
+        return user;
+    }
+}
