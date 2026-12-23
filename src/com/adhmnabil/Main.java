@@ -1,22 +1,53 @@
 package com.adhmnabil;
 
 import com.adhmnabil.booking.CarBooking;
+import com.adhmnabil.booking.CarBookingDao;
+import com.adhmnabil.booking.CarBookingFileDao;
 import com.adhmnabil.booking.CarBookingService;
 import com.adhmnabil.car.Car;
+import com.adhmnabil.car.CarDao;
+import com.adhmnabil.car.CarFileDao;
+import com.adhmnabil.car.CarService;
 import com.adhmnabil.user.User;
+import com.adhmnabil.user.UserDao;
+import com.adhmnabil.user.UserFileDao;
 import com.adhmnabil.user.UserService;
 
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 import java.util.UUID;
 
 public class Main {
-    private static final UserService userService = new UserService();
-    private static final CarBookingService carBookingService = new CarBookingService();
+    private final UserService userService;
+    private final CarBookingService carBookingService;
+
+    public Main(UserService userService, CarBookingService carBookingService) {
+        this.userService = userService;
+        this.carBookingService = carBookingService;
+    }
 
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
+        Main app;
+        try {
+            UserDao userDao = new UserFileDao(Path.of("data", "users.csv"));
+            CarDao carDao = new CarFileDao(Path.of("data", "cars.csv"));
+            CarBookingDao carBookingDao = new CarBookingFileDao(Path.of("data", "bookings.csv"), userDao, carDao);
+
+            UserService userService = new UserService(userDao);
+            CarService carService = new CarService(carDao);
+            CarBookingService carBookingService = new CarBookingService(carBookingDao, carService, userService);
+
+            app = new Main(userService, carBookingService);
+        } catch (IllegalStateException e) {
+            System.out.println("❌ Could not start: " + e.getMessage());
+            return;
+        }
+        app.run(new Scanner(System.in));
+    }
+
+    private void run(Scanner scanner) {
         boolean running = true;
 
         while (running) {
@@ -44,7 +75,7 @@ public class Main {
         }
     }
 
-    private static void displayMenu() {
+    private void displayMenu() {
         System.out.println("""
                   1 - Book Car
                   2 - Delete Booking
@@ -57,7 +88,7 @@ public class Main {
                 """);
     }
 
-    private static void bookCar(Scanner scanner) {
+    private void bookCar(Scanner scanner) {
         Car[] availableCars = carBookingService.getAvailableCars();
         if (availableCars.length == 0) {
             System.out.println("No cars available for booking");
@@ -81,7 +112,7 @@ public class Main {
         System.out.println(" car booked for " + user.getName() + " booking id " + bookingId);
     }
 
-    private static void deleteBooking(Scanner scanner) {
+    private void deleteBooking(Scanner scanner) {
         displayAllBookings();
         if (carBookingService.getBookings().length == 0) {
             return;
@@ -92,7 +123,7 @@ public class Main {
         System.out.println("✅ Booking " + bookingId + " cancelled. The car is available again.");
     }
 
-    private static void displayUserBookings(Scanner scanner) {
+    private void displayUserBookings(Scanner scanner) {
         displayAllUsers();
         System.out.print("➡️ select user id: ");
         User user = findUser(scanner.nextLine().trim());
@@ -116,7 +147,7 @@ public class Main {
         }
     }
 
-    private static void displayAllBookings() {
+    private void displayAllBookings() {
         CarBooking[] bookings = carBookingService.getBookings();
         if (bookings.length == 0) {
             System.out.println("No bookings available");
@@ -127,7 +158,7 @@ public class Main {
         }
     }
 
-    private static void displayCars(Car[] cars, String label) {
+    private void displayCars(Car[] cars, String label) {
         if (cars.length == 0) {
             System.out.println("No " + label);
             return;
@@ -137,7 +168,7 @@ public class Main {
         }
     }
 
-    private static void displayAllUsers() {
+    private void displayAllUsers() {
         User[] users = userService.getUsers();
         if (users.length == 0) {
             System.out.println("❌ No users in the system");
@@ -148,7 +179,7 @@ public class Main {
         }
     }
 
-    private static User findUser(String input) {
+    private User findUser(String input) {
         User user = userService.getUserById(UUID.fromString(input));
         if (user == null) {
             throw new IllegalStateException("No user found with id " + input);
