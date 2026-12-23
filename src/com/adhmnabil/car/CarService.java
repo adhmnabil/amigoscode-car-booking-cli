@@ -8,12 +8,11 @@ public class CarService {
     }
 
     public Car getCar(String regNumber) {
-        for (Car car : getAllCars()) {
-            if (car.getRegNumber().equals(regNumber)) {
-                return car;
-            }
+        Car car = carDao.findByRegNumber(regNumber);
+        if (car == null) {
+            throw new IllegalStateException("Car with reg %s not found".formatted(regNumber));
         }
-        throw new IllegalStateException("Car with reg %s not found".formatted(regNumber));
+        return car;
     }
 
     public Car[] getAllElectricCars() {

@@ -1,8 +1,10 @@
 package com.adhmnabil.booking;
 
 import com.adhmnabil.car.Car;
+import com.adhmnabil.car.CarDao;
 import com.adhmnabil.car.CarService;
 import com.adhmnabil.user.User;
+import com.adhmnabil.user.UserDao;
 import com.adhmnabil.user.UserService;
 
 import java.math.BigDecimal;
@@ -12,7 +14,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 public class CarBookingService {
-    private final CarBookingDao carBookingDao = new CarBookingDao();
+    private final CarBookingDao carBookingDao = new CarBookingDao(new UserDao(), new CarDao());
     private final CarService carService = new CarService();
     private final UserService userService = new UserService();
 
@@ -51,6 +53,7 @@ public class CarBookingService {
             throw new IllegalStateException("Booking %s not found".formatted(bookingId));
         }
         booking.cancel();
+        carBookingDao.update(booking);
     }
 
     public CarBooking[] getBookings() {

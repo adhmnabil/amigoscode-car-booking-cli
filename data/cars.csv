@@ -1,0 +1,6 @@
+regNumber,rentalPricePerDay,brand,isElectric
+1234,89.00,TESLA,true
+5678,50.00,AUDI,false
+9101,77.00,MERCEDES,false
+1121,95.00,BMW,true
+3141,60.00,BMW,false
