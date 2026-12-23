@@ -3,19 +3,30 @@ package com.adhmnabil.booking;
 import com.adhmnabil.car.Car;
 import com.adhmnabil.car.CarService;
 import com.adhmnabil.user.User;
+import com.adhmnabil.user.UserService;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 public class CarBookingService {
     private final CarBookingDao carBookingDao = new CarBookingDao();
     private final CarService carService = new CarService();
+    private final UserService userService = new UserService();
 
-    public UUID bookCar(User user, String regNumber, LocalDate startDate, LocalDate endDate) {
+    public UUID bookCar(UUID userId, String regNumber, LocalDate startDate, LocalDate endDate) {
+        if (LocalDate.now().isAfter(startDate)) {
+            throw new IllegalStateException("Start date cannot be in the past");
+        }
         if (!endDate.isAfter(startDate)) {
             throw new IllegalStateException("End date must be after start date");
+        }
+
+        User user = userService.getUserById(userId);
+        if (user == null) {
+            throw new IllegalStateException("No user found with id %s".formatted(userId));
         }
 
         Car car = carService.getCar(regNumber);
@@ -28,45 +39,26 @@ public class CarBookingService {
 
         UUID bookingId = UUID.randomUUID();
         carBookingDao.book(new CarBooking(
-                bookingId, user, car, startDate, endDate, totalPrice, BookingStatus.ACTIVE
+                bookingId, user, car, startDate, endDate, totalPrice, BookingStatus.ACTIVE,
+                LocalDateTime.now()
         ));
         return bookingId;
     }
 
     public void cancelBooking(UUID bookingId) {
-        for (CarBooking booking : carBookingDao.getCarBookings()) {
-            if (booking.getBookingId().equals(bookingId)) {
-                if (booking.getStatus() == BookingStatus.CANCELLED) {
-                    throw new IllegalStateException("Booking %s is already cancelled".formatted(bookingId));
-                }
-                booking.setStatus(BookingStatus.CANCELLED);
-                return;
-            }
+        CarBooking booking = carBookingDao.findById(bookingId);
+        if (booking == null) {
+            throw new IllegalStateException("Booking %s not found".formatted(bookingId));
         }
-        throw new IllegalStateException("Booking %s not found".formatted(bookingId));
+        booking.cancel();
     }
 
     public CarBooking[] getBookings() {
         return carBookingDao.getCarBookings();
     }
 
-    public Car[] getUserBookedCars(UUID userId) {
-        CarBooking[] bookings = carBookingDao.getCarBookings();
-        int count = 0;
-        for (CarBooking booking : bookings) {
-            if (isActiveBookingForUser(booking, userId)) {
-                count++;
-            }
-        }
-
-        Car[] userCars = new Car[count];
-        int index = 0;
-        for (CarBooking booking : bookings) {
-            if (isActiveBookingForUser(booking, userId)) {
-                userCars[index++] = booking.getCar();
-            }
-        }
-        return userCars;
+    public CarBooking[] getUserBookings(UUID userId) {
+        return carBookingDao.findByUserId(userId);
     }
 
     public Car[] getAvailableCars() {
@@ -102,10 +94,5 @@ public class CarBookingService {
             }
         }
         return false;
-    }
-
-    private boolean isActiveBookingForUser(CarBooking booking, UUID userId) {
-        return booking.getStatus() == BookingStatus.ACTIVE
-                && booking.getUser().getId().equals(userId);
     }
 }

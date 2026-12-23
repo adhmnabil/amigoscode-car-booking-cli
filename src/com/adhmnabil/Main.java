@@ -27,7 +27,7 @@ public class Main {
                 switch (choice) {
                     case "1" -> bookCar(scanner);
                     case "2" -> deleteBooking(scanner);
-                    case "3" -> displayUserBookedCars(scanner);
+                    case "3" -> displayUserBookings(scanner);
                     case "4" -> displayAllBookings();
                     case "5" -> displayCars(carBookingService.getAvailableCars(), "available cars");
                     case "6" -> displayCars(carBookingService.getAvailableElectricCars(), "available electric cars");
@@ -77,30 +77,42 @@ public class Main {
         System.out.print("end date (yyyy-mm-dd): ");
         LocalDate endDate = LocalDate.parse(scanner.nextLine().trim());
 
-        UUID bookingId = carBookingService.bookCar(user, regNumber, startDate, endDate);
-        System.out.println(" car booked for " + user.getName() + "booking id" + bookingId );
+        UUID bookingId = carBookingService.bookCar(user.getId(), regNumber, startDate, endDate);
+        System.out.println(" car booked for " + user.getName() + " booking id " + bookingId);
     }
 
     private static void deleteBooking(Scanner scanner) {
         displayAllBookings();
+        if (carBookingService.getBookings().length == 0) {
+            return;
+        }
         System.out.print("enter booking id to cancel: ");
         UUID bookingId = UUID.fromString(scanner.nextLine().trim());
         carBookingService.cancelBooking(bookingId);
         System.out.println("✅ Booking " + bookingId + " cancelled. The car is available again.");
     }
 
-    private static void displayUserBookedCars(Scanner scanner) {
+    private static void displayUserBookings(Scanner scanner) {
         displayAllUsers();
         System.out.print("➡️ select user id: ");
         User user = findUser(scanner.nextLine().trim());
 
-        Car[] cars = carBookingService.getUserBookedCars(user.getId());
-        if (cars.length == 0) {
-            System.out.println(" User " + user.getName() + " has no cars booked");
+        CarBooking[] bookings = carBookingService.getUserBookings(user.getId());
+        if (bookings.length == 0) {
+            System.out.println(" User " + user.getName() + " has no bookings");
             return;
         }
-        for (Car car : cars) {
-            System.out.println(car);
+        for (CarBooking booking : bookings) {
+            Car car = booking.getCar();
+            System.out.printf("Booking %s | %s %s | %s to %s | total %s | %s | booked at %s%n",
+                    booking.getBookingId(),
+                    car.getBrand(),
+                    car.getRegNumber(),
+                    booking.getStartDate(),
+                    booking.getEndDate(),
+                    booking.getTotalPrice(),
+                    booking.getStatus(),
+                    booking.getBookedAt());
         }
     }
 

@@ -4,10 +4,16 @@ import java.util.Objects;
 import java.util.UUID;
 
 public class User {
-    private UUID id;
-    private String name;
+    private final UUID id;
+    private final String name;
 
     public User(UUID id, String name) {
+        if (id == null) {
+            throw new IllegalArgumentException("User id is required");
+        }
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("User name is required");
+        }
         this.id = id;
         this.name = name;
     }
@@ -16,16 +22,8 @@ public class User {
         return id;
     }
 
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
     public String getName() {
         return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
     }
 
     @Override

@@ -2,5 +2,6 @@ package com.adhmnabil.booking;
 
 public enum BookingStatus {
     ACTIVE,
-    CANCELLED
+    CANCELLED,
+    COMPLETED
 }

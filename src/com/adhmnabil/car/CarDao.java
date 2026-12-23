@@ -1,6 +1,7 @@
 package com.adhmnabil.car;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 
 public class CarDao {
     private static final Car[] CARS = {
@@ -12,6 +13,6 @@ public class CarDao {
     };
 
     public Car[] getAllCars() {
-        return CARS;
+        return Arrays.copyOf(CARS, CARS.length);
     }
 }
