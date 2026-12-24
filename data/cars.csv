@@ -1,0 +1,6 @@
+id,regNumber,rentalPricePerDay,brand,isElectric
+00eda1e3-530a-4826-83ec-2e0f1de44041,1234,89.00,TESLA,true
+656d164a-2cd7-47ed-a0f2-67aef4fa0ddd,5678,50.00,AUDI,false
+709f66c3-ba07-4629-9233-01faf5e3ba2f,9101,77.00,MERCEDES,false
+70e73483-a764-4c72-b6f6-6d5d162164de,1121,95.00,BMW,true
+25c93aef-373e-43c5-94fc-e08f7593c489,3141,60.00,BMW,false
