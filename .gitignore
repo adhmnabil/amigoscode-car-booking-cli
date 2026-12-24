@@ -30,4 +30,4 @@ bin/
 .DS_Store
 
 ### Runtime data ###
-data/bookings.csv
+data/bookings.dat

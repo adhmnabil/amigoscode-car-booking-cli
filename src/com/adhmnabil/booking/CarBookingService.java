@@ -44,28 +44,26 @@ public class CarBookingService {
         BigDecimal totalPrice = car.getRentalPricePerDay().multiply(BigDecimal.valueOf(days));
 
         UUID bookingId = UUID.randomUUID();
-        carBookingDao.book(new CarBooking(
+        carBookingDao.saveBooking(new CarBooking(
                 bookingId, user, car, startDate, endDate, totalPrice, BookingStatus.ACTIVE,
                 LocalDateTime.now()
         ));
         return bookingId;
     }
 
-    public void cancelBooking(UUID bookingId) {
-        CarBooking booking = carBookingDao.findById(bookingId);
-        if (booking == null) {
+    public void deleteBooking(UUID bookingId) {
+        if (carBookingDao.findBookingById(bookingId) == null) {
             throw new IllegalStateException("Booking %s not found".formatted(bookingId));
         }
-        booking.cancel();
-        carBookingDao.update(booking);
+        carBookingDao.deleteBooking(bookingId);
     }
 
     public CarBooking[] getBookings() {
-        return carBookingDao.getCarBookings();
+        return carBookingDao.getBookings();
     }
 
     public CarBooking[] getUserBookings(UUID userId) {
-        return carBookingDao.findByUserId(userId);
+        return carBookingDao.findBookingsByUserId(userId);
     }
 
     public Car[] getAvailableCars() {
@@ -95,7 +93,7 @@ public class CarBookingService {
     }
 
     private boolean isBooked(Car car) {
-        for (CarBooking booking : carBookingDao.getCarBookings()) {
+        for (CarBooking booking : carBookingDao.getBookings()) {
             if (booking.getStatus() == BookingStatus.ACTIVE && booking.getCar().equals(car)) {
                 return true;
             }

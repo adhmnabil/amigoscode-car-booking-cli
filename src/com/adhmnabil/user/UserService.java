@@ -14,6 +14,6 @@ public class UserService {
     }
 
     public User getUserById(UUID id) {
-        return userDao.findById(id);
+        return userDao.findUserById(id);
     }
 }

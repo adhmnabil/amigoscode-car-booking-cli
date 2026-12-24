@@ -1,19 +1,21 @@
 package com.adhmnabil;
 
 import com.adhmnabil.booking.CarBooking;
+import com.adhmnabil.booking.CarBookingArrayDataAccessService;
 import com.adhmnabil.booking.CarBookingDao;
-import com.adhmnabil.booking.CarBookingFileDao;
+import com.adhmnabil.booking.CarBookingFileDataAccessService;
 import com.adhmnabil.booking.CarBookingService;
 import com.adhmnabil.car.Car;
+import com.adhmnabil.car.CarArrayDataAccessService;
 import com.adhmnabil.car.CarDao;
-import com.adhmnabil.car.CarFileDao;
+import com.adhmnabil.car.CarFileDataAccessService;
 import com.adhmnabil.car.CarService;
 import com.adhmnabil.user.User;
+import com.adhmnabil.user.UserArrayDataAccessService;
 import com.adhmnabil.user.UserDao;
-import com.adhmnabil.user.UserFileDao;
+import com.adhmnabil.user.UserFileDataAccessService;
 import com.adhmnabil.user.UserService;
 
-import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Scanner;
@@ -31,9 +33,12 @@ public class Main {
     public static void main(String[] args) {
         Main app;
         try {
-            UserDao userDao = new UserFileDao(Path.of("data", "users.csv"));
-            CarDao carDao = new CarFileDao(Path.of("data", "cars.csv"));
-            CarBookingDao carBookingDao = new CarBookingFileDao(Path.of("data", "bookings.csv"), userDao, carDao);
+            CarBookingDao carBookingDao = new CarBookingFileDataAccessService("data/bookings.dat");
+            // CarBookingDao carBookingDao = new CarBookingArrayDataAccessService();
+            CarDao carDao = new CarFileDataAccessService("data/cars.csv");
+            // CarDao carDao = new CarArrayDataAccessService();
+            UserDao userDao = new UserFileDataAccessService("data/users.csv");
+            // UserDao userDao = new UserArrayDataAccessService();
 
             UserService userService = new UserService(userDao);
             CarService carService = new CarService(carDao);
@@ -117,10 +122,10 @@ public class Main {
         if (carBookingService.getBookings().length == 0) {
             return;
         }
-        System.out.print("enter booking id to cancel: ");
+        System.out.print("enter booking id to delete: ");
         UUID bookingId = UUID.fromString(scanner.nextLine().trim());
-        carBookingService.cancelBooking(bookingId);
-        System.out.println("✅ Booking " + bookingId + " cancelled. The car is available again.");
+        carBookingService.deleteBooking(bookingId);
+        System.out.println("✅ Booking " + bookingId + " deleted. The car is available again.");
     }
 
     private void displayUserBookings(Scanner scanner) {

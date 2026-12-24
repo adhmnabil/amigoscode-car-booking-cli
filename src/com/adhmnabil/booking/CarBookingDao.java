@@ -3,13 +3,13 @@ package com.adhmnabil.booking;
 import java.util.UUID;
 
 public interface CarBookingDao {
-    CarBooking[] getCarBookings();
+    CarBooking[] getBookings();
 
-    CarBooking findById(UUID bookingId);
+    CarBooking findBookingById(UUID bookingId);
 
-    CarBooking[] findByUserId(UUID userId);
+    CarBooking[] findBookingsByUserId(UUID userId);
 
-    void book(CarBooking carBooking);
+    void saveBooking(CarBooking booking);
 
-    void update(CarBooking carBooking);
+    void deleteBooking(UUID bookingId);
 }

@@ -1,7 +1,9 @@
 package com.adhmnabil.car;
 
-public interface CarDao {
-    Car[] getAllCars();
+import java.util.UUID;
 
-    Car findByRegNumber(String regNumber);
+public interface CarDao {
+    Car[] getCars();
+
+    Car findCarById(UUID carId);
 }

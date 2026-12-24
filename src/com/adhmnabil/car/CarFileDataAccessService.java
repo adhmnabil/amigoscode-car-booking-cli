@@ -5,11 +5,13 @@ import com.adhmnabil.file.CsvFile;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.UUID;
 
-public class CarFileDao implements CarDao {
+public class CarFileDataAccessService implements CarDao {
     private final Car[] cars;
 
-    public CarFileDao(Path path) {
+    public CarFileDataAccessService(String filePath) {
+        Path path = Path.of(filePath);
         String[] rows = CsvFile.readRows(path);
         cars = new Car[rows.length];
         for (int i = 0; i < rows.length; i++) {
@@ -18,14 +20,14 @@ public class CarFileDao implements CarDao {
     }
 
     @Override
-    public Car[] getAllCars() {
+    public Car[] getCars() {
         return Arrays.copyOf(cars, cars.length);
     }
 
     @Override
-    public Car findByRegNumber(String regNumber) {
+    public Car findCarById(UUID carId) {
         for (Car car : cars) {
-            if (car.getRegNumber().equals(regNumber)) {
+            if (car.getId().equals(carId)) {
                 return car;
             }
         }
@@ -34,19 +36,20 @@ public class CarFileDao implements CarDao {
 
     private static Car parse(String row, Path path) {
         String[] values = row.split(",", -1);
-        if (values.length != 4) {
+        if (values.length != 5) {
             throw new IllegalStateException("Invalid row in %s: %s".formatted(path, row));
         }
-        String isElectric = values[3].trim();
+        String isElectric = values[4].trim();
         if (!isElectric.equalsIgnoreCase("true") && !isElectric.equalsIgnoreCase("false")) {
             throw new IllegalStateException(
                     "Invalid row in %s: %s (isElectric must be true or false)".formatted(path, row));
         }
         try {
             return new Car(
-                    values[0].trim(),
-                    new BigDecimal(values[1].trim()),
-                    Brand.valueOf(values[2].trim()),
+                    UUID.fromString(values[0].trim()),
+                    values[1].trim(),
+                    new BigDecimal(values[2].trim()),
+                    Brand.valueOf(values[3].trim()),
                     Boolean.parseBoolean(isElectric)
             );
         } catch (IllegalArgumentException e) {

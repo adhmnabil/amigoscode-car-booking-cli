@@ -6,10 +6,11 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.UUID;
 
-public class UserFileDao implements UserDao {
+public class UserFileDataAccessService implements UserDao {
     private final User[] users;
 
-    public UserFileDao(Path path) {
+    public UserFileDataAccessService(String filePath) {
+        Path path = Path.of(filePath);
         String[] rows = CsvFile.readRows(path);
         users = new User[rows.length];
         for (int i = 0; i < rows.length; i++) {
@@ -23,9 +24,9 @@ public class UserFileDao implements UserDao {
     }
 
     @Override
-    public User findById(UUID id) {
+    public User findUserById(UUID userId) {
         for (User user : users) {
-            if (user.getId().equals(id)) {
+            if (user.getId().equals(userId)) {
                 return user;
             }
         }

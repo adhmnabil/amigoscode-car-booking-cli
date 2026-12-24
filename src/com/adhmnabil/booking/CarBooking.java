@@ -3,20 +3,25 @@ package com.adhmnabil.booking;
 import com.adhmnabil.car.Car;
 import com.adhmnabil.user.User;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
 
-public class CarBooking {
+public class CarBooking implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     private final UUID bookingId;
     private final User user;
     private final Car car;
     private final LocalDate startDate;
     private final LocalDate endDate;
     private final BigDecimal totalPrice;
-    private BookingStatus status;
+    private final BookingStatus status;
     private final LocalDateTime bookedAt;
 
     public CarBooking(UUID bookingId, User user, Car car, LocalDate startDate,
@@ -62,14 +67,6 @@ public class CarBooking {
 
     public LocalDateTime getBookedAt() {
         return bookedAt;
-    }
-
-    public void cancel() {
-        if (status != BookingStatus.ACTIVE) {
-            throw new IllegalStateException(
-                    "Booking %s cannot be cancelled because it is %s".formatted(bookingId, status));
-        }
-        this.status = BookingStatus.CANCELLED;
     }
 
     @Override
