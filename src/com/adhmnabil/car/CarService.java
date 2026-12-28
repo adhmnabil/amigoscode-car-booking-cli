@@ -1,14 +1,18 @@
 package com.adhmnabil.car;
 
 public class CarService {
-    private final CarDao carDao = new CarDao();
+    private final CarDao carDao;
+
+    public CarService(CarDao carDao) {
+        this.carDao = carDao;
+    }
 
     public Car[] getAllCars() {
-        return carDao.getAllCars();
+        return carDao.getCars();
     }
 
     public Car getCar(String regNumber) {
-        for (Car car : getAllCars()) {
+        for (Car car : carDao.getCars()) {
             if (car.getRegNumber().equals(regNumber)) {
                 return car;
             }

@@ -1,19 +1,9 @@
 package com.adhmnabil.user;
 
-import java.util.Arrays;
 import java.util.UUID;
 
-public class UserDao {
-    private static final String[] NAMES = {"Adhm", "Marwan", "Mohamed"};
-    private static final User[] USERS = new User[NAMES.length];
+public interface UserDao {
+    User[] getUsers();
 
-    static {
-        for (int i = 0; i < NAMES.length; i++) {
-            USERS[i] = new User(UUID.randomUUID(), NAMES[i]);
-        }
-    }
-
-    public User[] getUsers() {
-        return Arrays.copyOf(USERS, USERS.length);
-    }
+    User findUserById(UUID userId);
 }
