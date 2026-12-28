@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.UUID;
 
 public class UserDao {
-    private static final String[] NAMES = {"Adhm", "marwan", "Mohamed"};
+    private static final String[] NAMES = {"Adhm", "Marwan", "Mohamed"};
     private static final User[] USERS = new User[NAMES.length];
 
     static {

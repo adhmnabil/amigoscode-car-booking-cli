@@ -15,19 +15,19 @@ public class CarBooking {
     private final Car car;
     private final LocalDate startDate;
     private final LocalDate endDate;
-    private final BigDecimal totalPrice;
+    private final BigDecimal price;
     private BookingStatus status;
     private final LocalDateTime bookedAt;
 
     public CarBooking(UUID bookingId, User user, Car car, LocalDate startDate,
-                      LocalDate endDate, BigDecimal totalPrice, BookingStatus status,
+                      LocalDate endDate, BigDecimal price, BookingStatus status,
                       LocalDateTime bookedAt) {
         this.bookingId = bookingId;
         this.user = user;
         this.car = car;
         this.startDate = startDate;
         this.endDate = endDate;
-        this.totalPrice = totalPrice;
+        this.price = price;
         this.status = status;
         this.bookedAt = bookedAt;
     }
@@ -52,8 +52,8 @@ public class CarBooking {
         return endDate;
     }
 
-    public BigDecimal getTotalPrice() {
-        return totalPrice;
+    public BigDecimal getPrice() {
+        return price;
     }
 
     public BookingStatus getStatus() {
@@ -64,7 +64,7 @@ public class CarBooking {
         return bookedAt;
     }
 
-    public void cancel() {
+    void cancel() {
         if (status != BookingStatus.ACTIVE) {
             throw new IllegalStateException(
                     "Booking %s cannot be cancelled because it is %s".formatted(bookingId, status));
@@ -92,7 +92,7 @@ public class CarBooking {
                 ", car=" + car +
                 ", startDate=" + startDate +
                 ", endDate=" + endDate +
-                ", totalPrice=" + totalPrice +
+                ", price=" + price +
                 ", status=" + status +
                 ", bookedAt=" + bookedAt +
                 '}';

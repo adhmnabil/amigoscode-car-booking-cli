@@ -78,12 +78,11 @@ public class Main {
         LocalDate endDate = LocalDate.parse(scanner.nextLine().trim());
 
         UUID bookingId = carBookingService.bookCar(user.getId(), regNumber, startDate, endDate);
-        System.out.println(" car booked for " + user.getName() + " booking id " + bookingId);
+        System.out.println("car booked for " + user.getName() + " booking id " + bookingId);
     }
 
     private static void deleteBooking(Scanner scanner) {
-        displayAllBookings();
-        if (carBookingService.getBookings().length == 0) {
+        if (!displayAllBookings()) {
             return;
         }
         System.out.print("enter booking id to cancel: ");
@@ -110,21 +109,22 @@ public class Main {
                     car.getRegNumber(),
                     booking.getStartDate(),
                     booking.getEndDate(),
-                    booking.getTotalPrice(),
+                    booking.getPrice(),
                     booking.getStatus(),
                     booking.getBookedAt());
         }
     }
 
-    private static void displayAllBookings() {
+    private static boolean displayAllBookings() {
         CarBooking[] bookings = carBookingService.getBookings();
         if (bookings.length == 0) {
             System.out.println("No bookings available");
-            return;
+            return false;
         }
         for (CarBooking booking : bookings) {
             System.out.println(booking);
         }
+        return true;
     }
 
     private static void displayCars(Car[] cars, String label) {
