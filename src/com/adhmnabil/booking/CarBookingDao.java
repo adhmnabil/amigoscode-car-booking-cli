@@ -11,5 +11,7 @@ public interface CarBookingDao {
 
     void saveBooking(CarBooking booking);
 
+    void updateBooking(CarBooking booking);
+
     void deleteBooking(UUID bookingId);
 }

@@ -57,16 +57,22 @@ public class CarBookingArrayDataAccessService implements CarBookingDao {
     }
 
     @Override
-    public void deleteBooking(UUID bookingId) {
+    public void updateBooking(CarBooking booking) {
         for (int i = 0; i < size; i++) {
-            if (bookings[i].getBookingId().equals(bookingId)) {
-                for (int j = i; j < size - 1; j++) {
-                    bookings[j] = bookings[j + 1];
-                }
-                bookings[--size] = null;
+            if (bookings[i].getBookingId().equals(booking.getBookingId())) {
+                bookings[i] = booking;
                 return;
             }
         }
-        throw new IllegalStateException("Booking %s not found".formatted(bookingId));
+        throw new IllegalStateException("Booking %s not found".formatted(booking.getBookingId()));
+    }
+
+    @Override
+    public void deleteBooking(UUID bookingId) {
+        CarBooking booking = findBookingById(bookingId);
+        if (booking == null) {
+            throw new IllegalStateException("Booking %s not found".formatted(bookingId));
+        }
+        updateBooking(booking.cancelled());
     }
 }

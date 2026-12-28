@@ -69,6 +69,10 @@ public class CarBooking implements Serializable {
         return bookedAt;
     }
 
+    CarBooking cancelled() {
+        return new CarBooking(bookingId, user, car, startDate, endDate, price, BookingStatus.CANCELLED, bookedAt);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
