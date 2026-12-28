@@ -30,10 +30,7 @@ public class CarBookingService {
             throw new IllegalStateException("End date must be after start date");
         }
 
-        User user = userService.getUserById(userId);
-        if (user == null) {
-            throw new IllegalStateException("No user found with id %s".formatted(userId));
-        }
+        User user = getExistingUser(userId);
 
         Car car = carService.getCar(regNumber);
         if (isBooked(car)) {
@@ -63,7 +60,16 @@ public class CarBookingService {
     }
 
     public CarBooking[] getUserBookings(UUID userId) {
+        getExistingUser(userId);
         return carBookingDao.findBookingsByUserId(userId);
+    }
+
+    private User getExistingUser(UUID userId) {
+        User user = userService.getUserById(userId);
+        if (user == null) {
+            throw new IllegalStateException("No user found with id %s".formatted(userId));
+        }
+        return user;
     }
 
     public Car[] getAvailableCars() {
