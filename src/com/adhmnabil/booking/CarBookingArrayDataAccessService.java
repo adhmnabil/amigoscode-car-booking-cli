@@ -1,44 +1,33 @@
 package com.adhmnabil.booking;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class CarBookingArrayDataAccessService implements CarBookingDao {
-    private CarBooking[] bookings = new CarBooking[10];
-    private int size = 0;
+    private final List<CarBooking> bookings = new ArrayList<>();
 
     @Override
-    public CarBooking[] getBookings() {
-        CarBooking[] result = new CarBooking[size];
-        for (int i = 0; i < size; i++) {
-            result[i] = bookings[i];
-        }
-        return result;
+    public List<CarBooking> getBookings() {
+        return new ArrayList<>(bookings);
     }
 
     @Override
     public CarBooking findBookingById(UUID bookingId) {
-        for (int i = 0; i < size; i++) {
-            if (bookings[i].getBookingId().equals(bookingId)) {
-                return bookings[i];
+        for (CarBooking booking : bookings) {
+            if (booking.getBookingId().equals(bookingId)) {
+                return booking;
             }
         }
         return null;
     }
 
     @Override
-    public CarBooking[] findBookingsByUserId(UUID userId) {
-        int count = 0;
-        for (int i = 0; i < size; i++) {
-            if (bookings[i].getUser().getId().equals(userId)) {
-                count++;
-            }
-        }
-
-        CarBooking[] result = new CarBooking[count];
-        int index = 0;
-        for (int i = 0; i < size; i++) {
-            if (bookings[i].getUser().getId().equals(userId)) {
-                result[index++] = bookings[i];
+    public List<CarBooking> findBookingsByUserId(UUID userId) {
+        List<CarBooking> result = new ArrayList<>();
+        for (CarBooking booking : bookings) {
+            if (booking.getUser().getId().equals(userId)) {
+                result.add(booking);
             }
         }
         return result;
@@ -46,21 +35,14 @@ public class CarBookingArrayDataAccessService implements CarBookingDao {
 
     @Override
     public void saveBooking(CarBooking booking) {
-        if (size == bookings.length) {
-            CarBooking[] bigger = new CarBooking[bookings.length * 2];
-            for (int i = 0; i < bookings.length; i++) {
-                bigger[i] = bookings[i];
-            }
-            bookings = bigger;
-        }
-        bookings[size++] = booking;
+        bookings.add(booking);
     }
 
     @Override
     public void updateBooking(CarBooking booking) {
-        for (int i = 0; i < size; i++) {
-            if (bookings[i].getBookingId().equals(booking.getBookingId())) {
-                bookings[i] = booking;
+        for (int i = 0; i < bookings.size(); i++) {
+            if (bookings.get(i).getBookingId().equals(booking.getBookingId())) {
+                bookings.set(i, booking);
                 return;
             }
         }
