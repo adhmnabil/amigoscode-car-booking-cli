@@ -121,10 +121,10 @@ public class Main {
         if (!displayAllBookings()) {
             return;
         }
-        System.out.print("enter booking id to delete: ");
+        System.out.print("enter booking id to cancel: ");
         UUID bookingId = UUID.fromString(scanner.nextLine().trim());
         carBookingService.deleteBooking(bookingId);
-        System.out.println("✅ Booking " + bookingId + " deleted. The car is available again.");
+        System.out.println("✅ Booking " + bookingId + " cancelled. The car is available again.");
     }
 
     private void displayUserBookings(Scanner scanner) {

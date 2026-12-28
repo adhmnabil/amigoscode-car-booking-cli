@@ -51,37 +51,29 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
 
     @Override
     public void saveBooking(CarBooking booking) {
-        CarBooking[] existing = readBookings();
-        CarBooking[] updated = new CarBooking[existing.length + 1];
-        for (int i = 0; i < existing.length; i++) {
-            updated[i] = existing[i];
+        writeBookings(readBookings(), booking);
+    }
+
+    @Override
+    public void updateBooking(CarBooking booking) {
+        CarBooking[] bookings = readBookings();
+        for (int i = 0; i < bookings.length; i++) {
+            if (bookings[i].getBookingId().equals(booking.getBookingId())) {
+                bookings[i] = booking;
+                writeBookings(bookings, null);
+                return;
+            }
         }
-        updated[existing.length] = booking;
-        writeBookings(updated);
+        throw new IllegalStateException("Booking %s not found".formatted(booking.getBookingId()));
     }
 
     @Override
     public void deleteBooking(UUID bookingId) {
-        CarBooking[] existing = readBookings();
-        int matchIndex = -1;
-        for (int i = 0; i < existing.length; i++) {
-            if (existing[i].getBookingId().equals(bookingId)) {
-                matchIndex = i;
-                break;
-            }
-        }
-        if (matchIndex == -1) {
+        CarBooking booking = findBookingById(bookingId);
+        if (booking == null) {
             throw new IllegalStateException("Booking %s not found".formatted(bookingId));
         }
-
-        CarBooking[] remaining = new CarBooking[existing.length - 1];
-        int index = 0;
-        for (int i = 0; i < existing.length; i++) {
-            if (i != matchIndex) {
-                remaining[index++] = existing[i];
-            }
-        }
-        writeBookings(remaining);
+        updateBooking(booking.cancelled());
     }
 
     private CarBooking[] readBookings() {
@@ -90,20 +82,30 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
             return new CarBooking[0];
         }
         try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(path))) {
-            return (CarBooking[]) in.readObject();
-        } catch (IOException | ClassNotFoundException | ClassCastException e) {
+            CarBooking[] bookings = new CarBooking[in.readInt()];
+            for (int i = 0; i < bookings.length; i++) {
+                bookings[i] = (CarBooking) in.readObject();
+            }
+            return bookings;
+        } catch (IOException | ClassNotFoundException | ClassCastException | NegativeArraySizeException e) {
             throw new IllegalStateException("Could not read bookings from %s".formatted(filePath), e);
         }
     }
 
-    private void writeBookings(CarBooking[] bookings) {
+    private void writeBookings(CarBooking[] bookings, CarBooking newBooking) {
         Path path = Path.of(filePath);
         try {
             if (path.getParent() != null) {
                 Files.createDirectories(path.getParent());
             }
             try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(path))) {
-                out.writeObject(bookings);
+                out.writeInt(newBooking == null ? bookings.length : bookings.length + 1);
+                for (CarBooking booking : bookings) {
+                    out.writeObject(booking);
+                }
+                if (newBooking != null) {
+                    out.writeObject(newBooking);
+                }
             }
         } catch (IOException e) {
             throw new IllegalStateException("Could not write bookings to %s".formatted(filePath), e);
