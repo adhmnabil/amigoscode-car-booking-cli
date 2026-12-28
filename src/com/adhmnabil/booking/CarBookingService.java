@@ -9,6 +9,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class CarBookingService {
@@ -60,11 +62,11 @@ public class CarBookingService {
         carBookingDao.updateBooking(booking.cancelled());
     }
 
-    public CarBooking[] getBookings() {
+    public List<CarBooking> getBookings() {
         return carBookingDao.getBookings();
     }
 
-    public CarBooking[] getUserBookings(UUID userId) {
+    public List<CarBooking> getUserBookings(UUID userId) {
         getExistingUser(userId);
         return carBookingDao.findBookingsByUserId(userId);
     }
@@ -77,34 +79,26 @@ public class CarBookingService {
         return user;
     }
 
-    public Car[] getAvailableCars() {
+    public List<Car> getAvailableCars() {
         return filterAvailable(carService.getAllCars());
     }
 
-    public Car[] getAvailableElectricCars() {
+    public List<Car> getAvailableElectricCars() {
         return filterAvailable(carService.getAllElectricCars());
     }
 
-    private Car[] filterAvailable(Car[] cars) {
-        CarBooking[] bookings = carBookingDao.getBookings();
-        int count = 0;
+    private List<Car> filterAvailable(List<Car> cars) {
+        List<CarBooking> bookings = carBookingDao.getBookings();
+        List<Car> available = new ArrayList<>();
         for (Car car : cars) {
             if (!isBooked(car, bookings)) {
-                count++;
-            }
-        }
-
-        Car[] available = new Car[count];
-        int index = 0;
-        for (Car car : cars) {
-            if (!isBooked(car, bookings)) {
-                available[index++] = car;
+                available.add(car);
             }
         }
         return available;
     }
 
-    private boolean isBooked(Car car, CarBooking[] bookings) {
+    private boolean isBooked(Car car, List<CarBooking> bookings) {
         for (CarBooking booking : bookings) {
             if (booking.getStatus() == BookingStatus.ACTIVE && booking.getCar().equals(car)) {
                 return true;

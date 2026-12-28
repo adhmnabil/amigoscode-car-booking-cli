@@ -1,5 +1,8 @@
 package com.adhmnabil.car;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class CarService {
     private final CarDao carDao;
 
@@ -7,7 +10,7 @@ public class CarService {
         this.carDao = carDao;
     }
 
-    public Car[] getAllCars() {
+    public List<Car> getAllCars() {
         return carDao.getCars();
     }
 
@@ -20,20 +23,11 @@ public class CarService {
         throw new IllegalStateException("Car with reg %s not found".formatted(regNumber));
     }
 
-    public Car[] getAllElectricCars() {
-        Car[] cars = getAllCars();
-        int count = 0;
-        for (Car car : cars) {
+    public List<Car> getAllElectricCars() {
+        List<Car> electricCars = new ArrayList<>();
+        for (Car car : getAllCars()) {
             if (car.isElectric()) {
-                count++;
-            }
-        }
-
-        Car[] electricCars = new Car[count];
-        int index = 0;
-        for (Car car : cars) {
-            if (car.isElectric()) {
-                electricCars[index++] = car;
+                electricCars.add(car);
             }
         }
         return electricCars;

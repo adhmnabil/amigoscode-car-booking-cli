@@ -3,8 +3,12 @@ package com.adhmnabil.booking;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.io.StreamCorruptedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 public class CarBookingFileDataAccessService implements CarBookingDao {
@@ -15,7 +19,7 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
     }
 
     @Override
-    public CarBooking[] getBookings() {
+    public List<CarBooking> getBookings() {
         return readBookings();
     }
 
@@ -30,20 +34,11 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
     }
 
     @Override
-    public CarBooking[] findBookingsByUserId(UUID userId) {
-        CarBooking[] bookings = readBookings();
-        int count = 0;
-        for (CarBooking booking : bookings) {
+    public List<CarBooking> findBookingsByUserId(UUID userId) {
+        List<CarBooking> result = new ArrayList<>();
+        for (CarBooking booking : readBookings()) {
             if (booking.getUser().getId().equals(userId)) {
-                count++;
-            }
-        }
-
-        CarBooking[] result = new CarBooking[count];
-        int index = 0;
-        for (CarBooking booking : bookings) {
-            if (booking.getUser().getId().equals(userId)) {
-                result[index++] = booking;
+                result.add(booking);
             }
         }
         return result;
@@ -56,10 +51,10 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
 
     @Override
     public void updateBooking(CarBooking booking) {
-        CarBooking[] bookings = readBookings();
-        for (int i = 0; i < bookings.length; i++) {
-            if (bookings[i].getBookingId().equals(booking.getBookingId())) {
-                bookings[i] = booking;
+        List<CarBooking> bookings = new ArrayList<>(readBookings());
+        for (int i = 0; i < bookings.size(); i++) {
+            if (bookings.get(i).getBookingId().equals(booking.getBookingId())) {
+                bookings.set(i, booking);
                 writeBookings(bookings, null);
                 return;
             }
@@ -76,30 +71,34 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
         updateBooking(booking.cancelled());
     }
 
-    private CarBooking[] readBookings() {
+    private List<CarBooking> readBookings() {
         Path path = Path.of(filePath);
         if (!Files.exists(path)) {
-            return new CarBooking[0];
+            return Collections.emptyList();
         }
         try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(path))) {
-            CarBooking[] bookings = new CarBooking[in.readInt()];
-            for (int i = 0; i < bookings.length; i++) {
-                bookings[i] = (CarBooking) in.readObject();
+            int count = in.readInt();
+            if (count < 0) {
+                throw new StreamCorruptedException("Negative booking count " + count);
+            }
+            List<CarBooking> bookings = new ArrayList<>();
+            for (int i = 0; i < count; i++) {
+                bookings.add((CarBooking) in.readObject());
             }
             return bookings;
-        } catch (IOException | ClassNotFoundException | ClassCastException | NegativeArraySizeException e) {
+        } catch (IOException | ClassNotFoundException | ClassCastException e) {
             throw new IllegalStateException("Could not read bookings from %s".formatted(filePath), e);
         }
     }
 
-    private void writeBookings(CarBooking[] bookings, CarBooking newBooking) {
+    private void writeBookings(List<CarBooking> bookings, CarBooking newBooking) {
         Path path = Path.of(filePath);
         try {
             if (path.getParent() != null) {
                 Files.createDirectories(path.getParent());
             }
             try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(path))) {
-                out.writeInt(newBooking == null ? bookings.length : bookings.length + 1);
+                out.writeInt(newBooking == null ? bookings.size() : bookings.size() + 1);
                 for (CarBooking booking : bookings) {
                     out.writeObject(booking);
                 }
