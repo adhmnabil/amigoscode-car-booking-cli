@@ -8,16 +8,20 @@ import com.adhmnabil.booking.CarBookingService;
 import com.adhmnabil.car.Car;
 import com.adhmnabil.car.CarArrayDataAccessService;
 import com.adhmnabil.car.CarDao;
+import com.adhmnabil.car.CarFakerDataAccessService;
 import com.adhmnabil.car.CarFileDataAccessService;
 import com.adhmnabil.car.CarService;
 import com.adhmnabil.user.User;
 import com.adhmnabil.user.UserArrayDataAccessService;
 import com.adhmnabil.user.UserDao;
+import com.adhmnabil.user.UserFakerDataAccessService;
 import com.adhmnabil.user.UserFileDataAccessService;
 import com.adhmnabil.user.UserService;
+import com.github.javafaker.Faker;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Scanner;
 import java.util.UUID;
 
@@ -35,10 +39,12 @@ public class Main {
         try {
             CarBookingDao carBookingDao = new CarBookingFileDataAccessService("data/bookings.dat");
             // CarBookingDao carBookingDao = new CarBookingArrayDataAccessService();
-            CarDao carDao = new CarFileDataAccessService("data/cars.csv");
+            CarDao carDao = new CarFileDataAccessService("/data/cars.csv");
             // CarDao carDao = new CarArrayDataAccessService();
-            UserDao userDao = new UserFileDataAccessService("data/users.csv");
+            // CarDao carDao = new CarFakerDataAccessService(new Faker(), 10);
+            UserDao userDao = new UserFileDataAccessService("/data/users.csv");
             // UserDao userDao = new UserArrayDataAccessService();
+            // UserDao userDao = new UserFakerDataAccessService(new Faker(), 10);
 
             UserService userService = new UserService(userDao);
             CarService carService = new CarService(carDao);
@@ -94,8 +100,8 @@ public class Main {
     }
 
     private void bookCar(Scanner scanner) {
-        Car[] availableCars = carBookingService.getAvailableCars();
-        if (availableCars.length == 0) {
+        List<Car> availableCars = carBookingService.getAvailableCars();
+        if (availableCars.isEmpty()) {
             System.out.println("No cars available for booking");
             return;
         }
@@ -132,8 +138,8 @@ public class Main {
         System.out.print("➡️ select user id: ");
         User user = findUser(scanner.nextLine().trim());
 
-        CarBooking[] bookings = carBookingService.getUserBookings(user.getId());
-        if (bookings.length == 0) {
+        List<CarBooking> bookings = carBookingService.getUserBookings(user.getId());
+        if (bookings.isEmpty()) {
             System.out.println(" User " + user.getName() + " has no bookings");
             return;
         }
@@ -152,36 +158,30 @@ public class Main {
     }
 
     private boolean displayAllBookings() {
-        CarBooking[] bookings = carBookingService.getBookings();
-        if (bookings.length == 0) {
+        List<CarBooking> bookings = carBookingService.getBookings();
+        if (bookings.isEmpty()) {
             System.out.println("No bookings available");
             return false;
         }
-        for (CarBooking booking : bookings) {
-            System.out.println(booking);
-        }
+        bookings.forEach(System.out::println);
         return true;
     }
 
-    private void displayCars(Car[] cars, String label) {
-        if (cars.length == 0) {
+    private void displayCars(List<Car> cars, String label) {
+        if (cars.isEmpty()) {
             System.out.println("No " + label);
             return;
         }
-        for (Car car : cars) {
-            System.out.println(car);
-        }
+        cars.forEach(System.out::println);
     }
 
     private void displayAllUsers() {
-        User[] users = userService.getUsers();
-        if (users.length == 0) {
+        List<User> users = userService.getUsers();
+        if (users.isEmpty()) {
             System.out.println("❌ No users in the system");
             return;
         }
-        for (User user : users) {
-            System.out.println(user);
-        }
+        users.forEach(System.out::println);
     }
 
     private User findUser(String input) {

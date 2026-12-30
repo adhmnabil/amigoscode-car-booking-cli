@@ -1,13 +1,14 @@
 package com.adhmnabil.booking;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface CarBookingDao {
-    CarBooking[] getBookings();
+    List<CarBooking> getBookings();
 
     CarBooking findBookingById(UUID bookingId);
 
-    CarBooking[] findBookingsByUserId(UUID userId);
+    List<CarBooking> findBookingsByUserId(UUID userId);
 
     void saveBooking(CarBooking booking);
 
