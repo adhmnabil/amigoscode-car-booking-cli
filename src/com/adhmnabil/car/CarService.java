@@ -1,6 +1,5 @@
 package com.adhmnabil.car;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class CarService {
@@ -15,21 +14,15 @@ public class CarService {
     }
 
     public Car getCar(String regNumber) {
-        for (Car car : carDao.getCars()) {
-            if (car.getRegNumber().equals(regNumber)) {
-                return car;
-            }
-        }
-        throw new IllegalStateException("Car with reg %s not found".formatted(regNumber));
+        return carDao.getCars().stream()
+                .filter(car -> car.getRegNumber().equals(regNumber))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Car with reg %s not found".formatted(regNumber)));
     }
 
     public List<Car> getAllElectricCars() {
-        List<Car> electricCars = new ArrayList<>();
-        for (Car car : getAllCars()) {
-            if (car.isElectric()) {
-                electricCars.add(car);
-            }
-        }
-        return electricCars;
+        return getAllCars().stream()
+                .filter(Car::isElectric)
+                .toList();
     }
 }

@@ -25,23 +25,17 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
 
     @Override
     public CarBooking findBookingById(UUID bookingId) {
-        for (CarBooking booking : readBookings()) {
-            if (booking.getBookingId().equals(bookingId)) {
-                return booking;
-            }
-        }
-        return null;
+        return readBookings().stream()
+                .filter(booking -> booking.getBookingId().equals(bookingId))
+                .findFirst()
+                .orElse(null);
     }
 
     @Override
     public List<CarBooking> findBookingsByUserId(UUID userId) {
-        List<CarBooking> result = new ArrayList<>();
-        for (CarBooking booking : readBookings()) {
-            if (booking.getUser().getId().equals(userId)) {
-                result.add(booking);
-            }
-        }
-        return result;
+        return readBookings().stream()
+                .filter(booking -> booking.getUser().getId().equals(userId))
+                .toList();
     }
 
     @Override
@@ -51,15 +45,13 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
 
     @Override
     public void updateBooking(CarBooking booking) {
-        List<CarBooking> bookings = new ArrayList<>(readBookings());
-        for (int i = 0; i < bookings.size(); i++) {
-            if (bookings.get(i).getBookingId().equals(booking.getBookingId())) {
-                bookings.set(i, booking);
-                writeBookings(bookings, null);
-                return;
-            }
+        List<CarBooking> bookings = readBookings();
+        if (bookings.stream().noneMatch(existing -> existing.getBookingId().equals(booking.getBookingId()))) {
+            throw new IllegalStateException("Booking %s not found".formatted(booking.getBookingId()));
         }
-        throw new IllegalStateException("Booking %s not found".formatted(booking.getBookingId()));
+        writeBookings(bookings.stream()
+                .map(existing -> existing.getBookingId().equals(booking.getBookingId()) ? booking : existing)
+                .toList(), null);
     }
 
     @Override

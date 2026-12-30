@@ -3,7 +3,6 @@ package com.adhmnabil.user;
 import com.adhmnabil.file.CsvFile;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,11 +11,9 @@ public class UserFileDataAccessService implements UserDao {
 
     public UserFileDataAccessService(String filePath) {
         Path path = Path.of(filePath);
-        List<User> parsed = new ArrayList<>();
-        for (String row : CsvFile.readRows(path)) {
-            parsed.add(parse(row, path));
-        }
-        users = List.copyOf(parsed);
+        users = CsvFile.readRows(path).stream()
+                .map(row -> parse(row, path))
+                .toList();
     }
 
     @Override
@@ -26,12 +23,10 @@ public class UserFileDataAccessService implements UserDao {
 
     @Override
     public User findUserById(UUID userId) {
-        for (User user : users) {
-            if (user.getId().equals(userId)) {
-                return user;
-            }
-        }
-        return null;
+        return users.stream()
+                .filter(user -> user.getId().equals(userId))
+                .findFirst()
+                .orElse(null);
     }
 
     private static User parse(String row, Path path) {

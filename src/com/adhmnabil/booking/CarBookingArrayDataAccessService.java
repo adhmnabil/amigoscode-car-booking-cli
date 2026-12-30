@@ -14,23 +14,17 @@ public class CarBookingArrayDataAccessService implements CarBookingDao {
 
     @Override
     public CarBooking findBookingById(UUID bookingId) {
-        for (CarBooking booking : bookings) {
-            if (booking.getBookingId().equals(bookingId)) {
-                return booking;
-            }
-        }
-        return null;
+        return bookings.stream()
+                .filter(booking -> booking.getBookingId().equals(bookingId))
+                .findFirst()
+                .orElse(null);
     }
 
     @Override
     public List<CarBooking> findBookingsByUserId(UUID userId) {
-        List<CarBooking> result = new ArrayList<>();
-        for (CarBooking booking : bookings) {
-            if (booking.getUser().getId().equals(userId)) {
-                result.add(booking);
-            }
-        }
-        return result;
+        return bookings.stream()
+                .filter(booking -> booking.getUser().getId().equals(userId))
+                .toList();
     }
 
     @Override
@@ -40,13 +34,10 @@ public class CarBookingArrayDataAccessService implements CarBookingDao {
 
     @Override
     public void updateBooking(CarBooking booking) {
-        for (int i = 0; i < bookings.size(); i++) {
-            if (bookings.get(i).getBookingId().equals(booking.getBookingId())) {
-                bookings.set(i, booking);
-                return;
-            }
+        if (bookings.stream().noneMatch(existing -> existing.getBookingId().equals(booking.getBookingId()))) {
+            throw new IllegalStateException("Booking %s not found".formatted(booking.getBookingId()));
         }
-        throw new IllegalStateException("Booking %s not found".formatted(booking.getBookingId()));
+        bookings.replaceAll(existing -> existing.getBookingId().equals(booking.getBookingId()) ? booking : existing);
     }
 
     @Override

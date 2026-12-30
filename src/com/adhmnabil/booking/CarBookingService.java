@@ -9,7 +9,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -89,21 +88,15 @@ public class CarBookingService {
 
     private List<Car> filterAvailable(List<Car> cars) {
         List<CarBooking> bookings = carBookingDao.getBookings();
-        List<Car> available = new ArrayList<>();
-        for (Car car : cars) {
-            if (!isBooked(car, bookings)) {
-                available.add(car);
-            }
-        }
-        return available;
+        return cars.stream()
+                .filter(car -> !isBooked(car, bookings))
+                .toList();
     }
 
     private boolean isBooked(Car car, List<CarBooking> bookings) {
-        for (CarBooking booking : bookings) {
-            if (booking.getStatus() == BookingStatus.ACTIVE && booking.getCar().equals(car)) {
-                return true;
-            }
-        }
-        return false;
+        return bookings.stream()
+                .filter(booking -> booking.getStatus() == BookingStatus.ACTIVE)
+                .map(CarBooking::getCar)
+                .anyMatch(car::equals);
     }
 }

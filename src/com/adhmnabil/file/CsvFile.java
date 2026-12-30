@@ -5,6 +5,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class CsvFile {
 
@@ -16,14 +19,11 @@ public class CsvFile {
             throw new IllegalStateException("Could not read %s".formatted(path), e);
         }
 
-        List<String> rows = new ArrayList<>();
-        for (int i = 1; i < lines.size(); i++) {
-            String line = lines.get(i);
-            if (!line.isBlank()) {
-                rows.add(line.trim());
-            }
-        }
-        return rows;
+        return lines.stream()
+                .skip(1)
+                .filter(Predicate.not(String::isBlank))
+                .map(String::trim)
+                .toList();
     }
 
     public static List<String> splitRow(String row) {
@@ -39,16 +39,15 @@ public class CsvFile {
     }
 
     public static void writeRows(Path path, String header, List<String> rows) {
-        StringBuilder content = new StringBuilder(header).append(System.lineSeparator());
-        for (String row : rows) {
-            content.append(row).append(System.lineSeparator());
-        }
+        String content = Stream.concat(Stream.of(header), rows.stream())
+                .map(line -> line + System.lineSeparator())
+                .collect(Collectors.joining());
 
         try {
             if (path.getParent() != null) {
                 Files.createDirectories(path.getParent());
             }
-            Files.writeString(path, content.toString());
+            Files.writeString(path, content);
         } catch (IOException e) {
             throw new IllegalStateException("Could not write %s".formatted(path), e);
         }

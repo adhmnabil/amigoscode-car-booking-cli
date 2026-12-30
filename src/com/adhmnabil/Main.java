@@ -158,9 +158,7 @@ public class Main {
             System.out.println("No bookings available");
             return false;
         }
-        for (CarBooking booking : bookings) {
-            System.out.println(booking);
-        }
+        bookings.forEach(System.out::println);
         return true;
     }
 
@@ -169,9 +167,7 @@ public class Main {
             System.out.println("No " + label);
             return;
         }
-        for (Car car : cars) {
-            System.out.println(car);
-        }
+        cars.forEach(System.out::println);
     }
 
     private void displayAllUsers() {
@@ -180,9 +176,7 @@ public class Main {
             System.out.println("❌ No users in the system");
             return;
         }
-        for (User user : users) {
-            System.out.println(user);
-        }
+        users.forEach(System.out::println);
     }
 
     private User findUser(String input) {

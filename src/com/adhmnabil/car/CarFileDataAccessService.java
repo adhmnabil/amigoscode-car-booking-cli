@@ -4,7 +4,6 @@ import com.adhmnabil.file.CsvFile;
 
 import java.math.BigDecimal;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -13,11 +12,9 @@ public class CarFileDataAccessService implements CarDao {
 
     public CarFileDataAccessService(String filePath) {
         Path path = Path.of(filePath);
-        List<Car> parsed = new ArrayList<>();
-        for (String row : CsvFile.readRows(path)) {
-            parsed.add(parse(row, path));
-        }
-        cars = List.copyOf(parsed);
+        cars = CsvFile.readRows(path).stream()
+                .map(row -> parse(row, path))
+                .toList();
     }
 
     @Override
@@ -27,12 +24,10 @@ public class CarFileDataAccessService implements CarDao {
 
     @Override
     public Car findCarById(UUID carId) {
-        for (Car car : cars) {
-            if (car.getId().equals(carId)) {
-                return car;
-            }
-        }
-        return null;
+        return cars.stream()
+                .filter(car -> car.getId().equals(carId))
+                .findFirst()
+                .orElse(null);
     }
 
     private static Car parse(String row, Path path) {

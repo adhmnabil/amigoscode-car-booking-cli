@@ -17,11 +17,9 @@ public class UserArrayDataAccessService implements UserDao {
 
     @Override
     public User findUserById(UUID userId) {
-        for (User user : USERS) {
-            if (user.getId().equals(userId)) {
-                return user;
-            }
-        }
-        return null;
+        return USERS.stream()
+                .filter(user -> user.getId().equals(userId))
+                .findFirst()
+                .orElse(null);
     }
 }
