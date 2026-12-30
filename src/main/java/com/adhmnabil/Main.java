@@ -8,13 +8,16 @@ import com.adhmnabil.booking.CarBookingService;
 import com.adhmnabil.car.Car;
 import com.adhmnabil.car.CarArrayDataAccessService;
 import com.adhmnabil.car.CarDao;
+import com.adhmnabil.car.CarFakerDataAccessService;
 import com.adhmnabil.car.CarFileDataAccessService;
 import com.adhmnabil.car.CarService;
 import com.adhmnabil.user.User;
 import com.adhmnabil.user.UserArrayDataAccessService;
 import com.adhmnabil.user.UserDao;
+import com.adhmnabil.user.UserFakerDataAccessService;
 import com.adhmnabil.user.UserFileDataAccessService;
 import com.adhmnabil.user.UserService;
+import com.github.javafaker.Faker;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -36,10 +39,12 @@ public class Main {
         try {
             CarBookingDao carBookingDao = new CarBookingFileDataAccessService("data/bookings.dat");
             // CarBookingDao carBookingDao = new CarBookingArrayDataAccessService();
-            CarDao carDao = new CarFileDataAccessService("data/cars.csv");
+            CarDao carDao = new CarFileDataAccessService("/data/cars.csv");
             // CarDao carDao = new CarArrayDataAccessService();
-            UserDao userDao = new UserFileDataAccessService("data/users.csv");
+            // CarDao carDao = new CarFakerDataAccessService(new Faker(), 10);
+            UserDao userDao = new UserFileDataAccessService("/data/users.csv");
             // UserDao userDao = new UserArrayDataAccessService();
+            // UserDao userDao = new UserFakerDataAccessService(new Faker(), 10);
 
             UserService userService = new UserService(userDao);
             CarService carService = new CarService(carDao);
