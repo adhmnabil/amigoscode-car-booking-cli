@@ -1,5 +1,7 @@
 package com.adhmnabil.car;
 
+import java.util.List;
+
 public class CarService {
     private final CarDao carDao;
 
@@ -7,35 +9,20 @@ public class CarService {
         this.carDao = carDao;
     }
 
-    public Car[] getAllCars() {
+    public List<Car> getAllCars() {
         return carDao.getCars();
     }
 
     public Car getCar(String regNumber) {
-        for (Car car : carDao.getCars()) {
-            if (car.getRegNumber().equals(regNumber)) {
-                return car;
-            }
-        }
-        throw new IllegalStateException("Car with reg %s not found".formatted(regNumber));
+        return carDao.getCars().stream()
+                .filter(car -> car.getRegNumber().equals(regNumber))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Car with reg %s not found".formatted(regNumber)));
     }
 
-    public Car[] getAllElectricCars() {
-        Car[] cars = getAllCars();
-        int count = 0;
-        for (Car car : cars) {
-            if (car.isElectric()) {
-                count++;
-            }
-        }
-
-        Car[] electricCars = new Car[count];
-        int index = 0;
-        for (Car car : cars) {
-            if (car.isElectric()) {
-                electricCars[index++] = car;
-            }
-        }
-        return electricCars;
+    public List<Car> getAllElectricCars() {
+        return getAllCars().stream()
+                .filter(Car::isElectric)
+                .toList();
     }
 }

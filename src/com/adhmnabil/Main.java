@@ -18,6 +18,7 @@ import com.adhmnabil.user.UserService;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Scanner;
 import java.util.UUID;
 
@@ -94,8 +95,8 @@ public class Main {
     }
 
     private void bookCar(Scanner scanner) {
-        Car[] availableCars = carBookingService.getAvailableCars();
-        if (availableCars.length == 0) {
+        List<Car> availableCars = carBookingService.getAvailableCars();
+        if (availableCars.isEmpty()) {
             System.out.println("No cars available for booking");
             return;
         }
@@ -132,8 +133,8 @@ public class Main {
         System.out.print("➡️ select user id: ");
         User user = findUser(scanner.nextLine().trim());
 
-        CarBooking[] bookings = carBookingService.getUserBookings(user.getId());
-        if (bookings.length == 0) {
+        List<CarBooking> bookings = carBookingService.getUserBookings(user.getId());
+        if (bookings.isEmpty()) {
             System.out.println(" User " + user.getName() + " has no bookings");
             return;
         }
@@ -152,36 +153,30 @@ public class Main {
     }
 
     private boolean displayAllBookings() {
-        CarBooking[] bookings = carBookingService.getBookings();
-        if (bookings.length == 0) {
+        List<CarBooking> bookings = carBookingService.getBookings();
+        if (bookings.isEmpty()) {
             System.out.println("No bookings available");
             return false;
         }
-        for (CarBooking booking : bookings) {
-            System.out.println(booking);
-        }
+        bookings.forEach(System.out::println);
         return true;
     }
 
-    private void displayCars(Car[] cars, String label) {
-        if (cars.length == 0) {
+    private void displayCars(List<Car> cars, String label) {
+        if (cars.isEmpty()) {
             System.out.println("No " + label);
             return;
         }
-        for (Car car : cars) {
-            System.out.println(car);
-        }
+        cars.forEach(System.out::println);
     }
 
     private void displayAllUsers() {
-        User[] users = userService.getUsers();
-        if (users.length == 0) {
+        List<User> users = userService.getUsers();
+        if (users.isEmpty()) {
             System.out.println("❌ No users in the system");
             return;
         }
-        for (User user : users) {
-            System.out.println(user);
-        }
+        users.forEach(System.out::println);
     }
 
     private User findUser(String input) {

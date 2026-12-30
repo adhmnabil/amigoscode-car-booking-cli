@@ -3,8 +3,12 @@ package com.adhmnabil.booking;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.io.StreamCorruptedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 public class CarBookingFileDataAccessService implements CarBookingDao {
@@ -15,38 +19,23 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
     }
 
     @Override
-    public CarBooking[] getBookings() {
+    public List<CarBooking> getBookings() {
         return readBookings();
     }
 
     @Override
     public CarBooking findBookingById(UUID bookingId) {
-        for (CarBooking booking : readBookings()) {
-            if (booking.getBookingId().equals(bookingId)) {
-                return booking;
-            }
-        }
-        return null;
+        return readBookings().stream()
+                .filter(booking -> booking.getBookingId().equals(bookingId))
+                .findFirst()
+                .orElse(null);
     }
 
     @Override
-    public CarBooking[] findBookingsByUserId(UUID userId) {
-        CarBooking[] bookings = readBookings();
-        int count = 0;
-        for (CarBooking booking : bookings) {
-            if (booking.getUser().getId().equals(userId)) {
-                count++;
-            }
-        }
-
-        CarBooking[] result = new CarBooking[count];
-        int index = 0;
-        for (CarBooking booking : bookings) {
-            if (booking.getUser().getId().equals(userId)) {
-                result[index++] = booking;
-            }
-        }
-        return result;
+    public List<CarBooking> findBookingsByUserId(UUID userId) {
+        return readBookings().stream()
+                .filter(booking -> booking.getUser().getId().equals(userId))
+                .toList();
     }
 
     @Override
@@ -56,15 +45,13 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
 
     @Override
     public void updateBooking(CarBooking booking) {
-        CarBooking[] bookings = readBookings();
-        for (int i = 0; i < bookings.length; i++) {
-            if (bookings[i].getBookingId().equals(booking.getBookingId())) {
-                bookings[i] = booking;
-                writeBookings(bookings, null);
-                return;
-            }
+        List<CarBooking> bookings = readBookings();
+        if (bookings.stream().noneMatch(existing -> existing.getBookingId().equals(booking.getBookingId()))) {
+            throw new IllegalStateException("Booking %s not found".formatted(booking.getBookingId()));
         }
-        throw new IllegalStateException("Booking %s not found".formatted(booking.getBookingId()));
+        writeBookings(bookings.stream()
+                .map(existing -> existing.getBookingId().equals(booking.getBookingId()) ? booking : existing)
+                .toList(), null);
     }
 
     @Override
@@ -76,30 +63,34 @@ public class CarBookingFileDataAccessService implements CarBookingDao {
         updateBooking(booking.cancelled());
     }
 
-    private CarBooking[] readBookings() {
+    private List<CarBooking> readBookings() {
         Path path = Path.of(filePath);
         if (!Files.exists(path)) {
-            return new CarBooking[0];
+            return Collections.emptyList();
         }
         try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(path))) {
-            CarBooking[] bookings = new CarBooking[in.readInt()];
-            for (int i = 0; i < bookings.length; i++) {
-                bookings[i] = (CarBooking) in.readObject();
+            int count = in.readInt();
+            if (count < 0) {
+                throw new StreamCorruptedException("Negative booking count " + count);
+            }
+            List<CarBooking> bookings = new ArrayList<>();
+            for (int i = 0; i < count; i++) {
+                bookings.add((CarBooking) in.readObject());
             }
             return bookings;
-        } catch (IOException | ClassNotFoundException | ClassCastException | NegativeArraySizeException e) {
+        } catch (IOException | ClassNotFoundException | ClassCastException e) {
             throw new IllegalStateException("Could not read bookings from %s".formatted(filePath), e);
         }
     }
 
-    private void writeBookings(CarBooking[] bookings, CarBooking newBooking) {
+    private void writeBookings(List<CarBooking> bookings, CarBooking newBooking) {
         Path path = Path.of(filePath);
         try {
             if (path.getParent() != null) {
                 Files.createDirectories(path.getParent());
             }
             try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(path))) {
-                out.writeInt(newBooking == null ? bookings.length : bookings.length + 1);
+                out.writeInt(newBooking == null ? bookings.size() : bookings.size() + 1);
                 for (CarBooking booking : bookings) {
                     out.writeObject(booking);
                 }
